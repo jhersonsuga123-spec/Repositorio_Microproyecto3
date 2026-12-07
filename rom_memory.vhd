@@ -5,14 +5,17 @@ use work.cpu_pkg.all;
 
 entity rom_memory is
     port (
-        addr     : in  std_logic_vector(ADDR_WIDTH - 1 downto 0);
-        inst_out : out std_logic_vector(INST_WIDTH - 1 downto 0)
+        addr     : in  std_logic_vector(ADDR_WIDTH - 1 downto 0);  -- Direccion proveniente del PC
+        inst_out : out std_logic_vector(INST_WIDTH - 1 downto 0)   -- Instruccion de 16 bits hacia el IR
     );
 end entity rom_memory;
 
 architecture behavioral of rom_memory is
+    -- Definicion del arreglo de 64 instrucciones de 16 bits
     type rom_array_t is array (0 to 63) of std_logic_vector(INST_WIDTH - 1 downto 0);
 
+    -- Programa precargado en ROM
+    -- Formato de cada palabra: Opcode(4) & Rd(2) & Rs(2) & Inmediato/Dir(8)
     constant ROM_DATA : rom_array_t := (
         -- Seleccion de modo (lectura de switches en 0xF0)
         0  => OP_LOAD  & R0   & "00" & ADDR_SW_IN,   -- R0 <= Switches
@@ -55,11 +58,13 @@ architecture behavioral of rom_memory is
         29 => OP_JZ    & "00" & "00" & x"00",        -- Vuelve al inicio (dir 0) a revisar modo
         30 => OP_JMP   & "00" & "00" & x"1C",        -- Sigue esperando (dir 28)
 
+        -- Posiciones restantes rellenas con NOP
         others => OP_NOP & "0000" & x"00"
     );
 
 begin
 
+    -- Lectura combinacional con proteccion de rango (0..63)
     process(addr)
         variable idx : integer;
     begin
