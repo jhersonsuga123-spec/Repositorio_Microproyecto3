@@ -15,17 +15,9 @@ entity top_level is
         sw_light  : in  std_logic;
         sw_fan    : in  std_logic;
         sw_mode   : in  std_logic; -- 0: Manual, 1: Automatico
-        -- Salidas fisicas hacia GPIO (Maqueta)
+        -- Salidas fisicas hacia GPIO_1 (Maqueta externa)
         out_light : out std_logic;
-        out_fan   : out std_logic;
-        -- Espejo opcional hacia LEDs de la FPGA
-        led_light : out std_logic;
-        led_fan   : out std_logic;
-        -- Displays 7 segmentos (HEX1:HEX0 = PC, HEX2 = Opcode, HEX3 = Estado FSM)
-        hex0      : out std_logic_vector(6 downto 0);
-        hex1      : out std_logic_vector(6 downto 0);
-        hex2      : out std_logic_vector(6 downto 0);
-        hex3      : out std_logic_vector(6 downto 0)
+        out_fan   : out std_logic
     );
 end entity top_level;
 
@@ -59,10 +51,6 @@ architecture structural of top_level is
     signal mem_write : std_logic;
     signal zero_flag : std_logic;
     signal state_dbg : std_logic_vector(3 downto 0);
-
-    -- Salidas internas de actuadores
-    signal light_int : std_logic;
-    signal fan_int   : std_logic;
 
 begin
 
@@ -182,39 +170,8 @@ begin
             sw_light  => sw_light,
             sw_fan    => sw_fan,
             sw_mode   => sw_mode,
-            out_light => light_int,
-            out_fan   => fan_int
-        );
-
-    -- Salidas hacia maqueta y LEDs de depuracion
-    out_light <= light_int;
-    out_fan   <= fan_int;
-    led_light <= light_int;
-    led_fan   <= fan_int;
-
-    -- Decodificadores 7 segmentos para depuracion en la DE0
-    u_hex0 : entity work.dec_7seg
-        port map (
-            hex_in  => pc_out(3 downto 0),
-            seg_out => hex0
-        );
-
-    u_hex1 : entity work.dec_7seg
-        port map (
-            hex_in  => pc_out(7 downto 4),
-            seg_out => hex1
-        );
-
-    u_hex2 : entity work.dec_7seg
-        port map (
-            hex_in  => opcode,
-            seg_out => hex2
-        );
-
-    u_hex3 : entity work.dec_7seg
-        port map (
-            hex_in  => state_dbg,
-            seg_out => hex3
+            out_light => out_light,
+            out_fan   => out_fan
         );
 
 end architecture structural;
