@@ -64,7 +64,6 @@ set_location_assignment PIN_AB20 -to out_fan
 set_location_assignment PIN_AA20 -to out_light
 set_location_assignment PIN_J1 -to led_light
 set_location_assignment PIN_J2 -to led_fan
-set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
 set_global_assignment -name VHDL_FILE tb_top_level.vhd
 set_global_assignment -name VHDL_FILE top_level.vhd
 set_global_assignment -name VHDL_FILE rom_memory.vhd
@@ -75,3 +74,4 @@ set_global_assignment -name VHDL_FILE ir.vhd
 set_global_assignment -name VHDL_FILE cpu_pkg.vhd
 set_global_assignment -name VHDL_FILE control_unit.vhd
 set_global_assignment -name VHDL_FILE alu.vhd
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

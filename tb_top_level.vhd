@@ -6,8 +6,10 @@ end entity tb_top_level;
 
 architecture sim of tb_top_level is
 
+    -- Periodo de reloj de 20 ns (equivale a 50 MHz)
     constant CLK_PERIOD : time := 20 ns;
 
+    -- Senales de estimulo y monitoreo conectadas a la UUT
     signal clk       : std_logic := '0';
     signal rst       : std_logic := '0';
     signal sw_light  : std_logic := '0';
@@ -15,18 +17,13 @@ architecture sim of tb_top_level is
     signal sw_mode   : std_logic := '0';
     signal out_light : std_logic;
     signal out_fan   : std_logic;
-    signal led_light : std_logic;
-    signal led_fan   : std_logic;
-    signal hex0      : std_logic_vector(6 downto 0);
-    signal hex1      : std_logic_vector(6 downto 0);
-    signal hex2      : std_logic_vector(6 downto 0);
-    signal hex3      : std_logic_vector(6 downto 0);
 
+    -- Bandera para detener el generador de reloj al finalizar las pruebas
     signal sim_done  : boolean := false;
 
 begin
 
-    -- Instancia del sistema completo (sin divisor de reloj para simulacion)
+    -- Instancia del sistema completo (CLK_DIV_MAX => 0 desactiva el divisor para simular rapido)
     uut : entity work.top_level
         generic map (
             CLK_DIV_MAX => 0
@@ -38,16 +35,10 @@ begin
             sw_fan    => sw_fan,
             sw_mode   => sw_mode,
             out_light => out_light,
-            out_fan   => out_fan,
-            led_light => led_light,
-            led_fan   => led_fan,
-            hex0      => hex0,
-            hex1      => hex1,
-            hex2      => hex2,
-            hex3      => hex3
+            out_fan   => out_fan
         );
 
-    -- Generador de reloj de 50 MHz
+    -- Generador de reloj de 50 MHz controlado por sim_done
     clk_process : process
     begin
         while not sim_done loop
@@ -59,10 +50,10 @@ begin
         wait;
     end process;
 
-    -- Estimulos de prueba
+    -- Secuencia de estimulos de prueba
     stim_proc : process
     begin
-        -- 1. Reset inicial
+        -- 1. Reset inicial: asegura condiciones conocidas en todos los registros
         rst      <= '1';
         sw_mode  <= '0';
         sw_light <= '0';
@@ -71,6 +62,7 @@ begin
         rst <= '0';
 
         -- 2. Pruebas en Modo Manual (sw_mode = '0')
+        -- Se prueban las 4 combinaciones de switches dejando 600 ns en cada una
         sw_light <= '1';
         sw_fan   <= '0';
         wait for 600 ns; -- Debe encender solo out_light
@@ -98,6 +90,7 @@ begin
         sw_fan   <= '0';
         wait for 700 ns;
 
+        -- Fin de la simulacion
         sim_done <= true;
         report "Simulacion finalizada correctamente." severity note;
         wait;
